@@ -1,0 +1,56 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Franja ribereña baja (orientativa — reemplazar con MDE-Ar IGN)",
+        "banda": "baja"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-58.165, -26.205],
+          [-58.152, -26.205],
+          [-58.152, -26.165],
+          [-58.165, -26.165],
+          [-58.165, -26.205]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Franja intermedia de transición (orientativa — reemplazar con MDE-Ar IGN)",
+        "banda": "media"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-58.180, -26.205],
+          [-58.165, -26.205],
+          [-58.165, -26.165],
+          [-58.180, -26.165],
+          [-58.180, -26.205]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Sector oeste más elevado (orientativo — reemplazar con MDE-Ar IGN)",
+        "banda": "alta"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-58.205, -26.205],
+          [-58.180, -26.205],
+          [-58.180, -26.165],
+          [-58.205, -26.165],
+          [-58.205, -26.205]
+        ]]
+      }
+    }
+  ]
+}

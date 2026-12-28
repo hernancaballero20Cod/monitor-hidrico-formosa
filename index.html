@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Monitor Hídrico Formosa</title>
+  <link rel="stylesheet" href="./vendor/leaflet.css" />
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #f4f6f8; color: #111; }
+    header { padding: 12px 16px; background: #0f2942; color: #fff; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; padding: 12px 16px; }
+    .card { background: #fff; padding: 10px 12px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.1); cursor: pointer; }
+    .card strong { font-size: 1.35rem; display: block; margin: 2px 0; }
+    .alerta { border-left: 5px solid #d97706; }
+    .evacuacion { border-left: 5px solid #dc2626; }
+    #map { height: 62vh; width: 100%; background: #e5e7eb; }
+    .acciones { padding: 10px 16px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn { background: #16a34a; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; }
+    small { color: #4b5563; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 style="margin:0;font-size:1.15rem;">Situación Hídrica — Formosa (orientativo)</h1>
+    <small id="actualizado" style="color:#cbd5e1;">Cargando última medición...</small>
+  </header>
+
+  <section class="cards" id="resumen"></section>
+
+  <div class="acciones">
+    <a id="btn-wa" class="btn" target="_blank" rel="noopener">Compartir por WhatsApp</a>
+    <small>Tocá una tarjeta para centrar el mapa. Colores orientativos: rojo (baja), amarillo (media), verde (alta). Fuentes: Prefectura Naval Argentina e IGN.</small>
+  </div>
+
+  <div id="map"></div>
+
+  <script src="./vendor/leaflet.js"></script>
+  <script>
+    const map = L.map('map').setView([-26.185, -58.175], 12);
+
+    const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    const argenmap = L.tileLayer('https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/capabaseargenmap@EPSG%3A3857@png/{z}/{x}/{-y}.png', {
+      attribution: '© IGN Argentina (Argenmap)'
+    });
+
+    const capaZonas = L.layerGroup().addTo(map);
+    L.control.layers(
+      { 'Calles (OSM)': osm, 'Argenmap (IGN)': argenmap },
+      { 'Zonas de relieve (orientativo)': capaZonas }
+    ).addTo(map);
+
+    const coordsPuerto = {
+      'Puerto Formosa': [-26.185, -58.175],
+      'Puerto Pilcomayo': [-25.3726, -57.6520]
+    };
+
+    const estilosZona = {
+      baja:  { color: '#dc2626', weight: 1, fillOpacity: 0.30 },
+      media: { color: '#d97706', weight: 1, fillOpacity: 0.22 },
+      alta:  { color: '#16a34a', weight: 1, fillOpacity: 0.18 }
+    };
+
+    async function iniciar() {
+      try {
+        const res = await fetch('./rio-formosa.json?t=' + Date.now());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const raw = await res.json();
+        const item = Array.isArray(raw) ? raw[0] : raw;
+        const data = (item && item.puertos) ? item : (item && item.data ? item.data : item);
+
+        document.getElementById('actualizado').textContent = 'Último dato: ' + data.fechaHora;
+
+        const cont = document.getElementById('resumen');
+        cont.innerHTML = data.puertos.map((p, idx) => {
+          const diffCm = Math.round((p.actual - p.anterior) * 100);
+          const flecha = diffCm > 0 ? `↑ +${diffCm} cm` : diffCm < 0 ? `↓ ${diffCm} cm` : '→ 0 cm';
+          const clase = p.actual >= p.evacuacion ? 'evacuacion' : p.actual >= p.alerta ? 'alerta' : '';
+          return `<div class="card ${clase}" data-idx="${idx}">
+            <span>${p.nombre}</span>
+            <strong>${p.actual.toFixed(2)} m</strong>
+            <span>${flecha} · Alerta ${p.alerta.toFixed(2)} m / Evac. ${p.evacuacion.toFixed(2)} m</span>
+          </div>`;
+        }).join('');
+
+        data.puertos.forEach((p, idx) => {
+          const ll = coordsPuerto[p.nombre];
+          if (!ll) return;
+          const color = p.actual >= p.evacuacion ? '#dc2626' : p.actual >= p.alerta ? '#d97706' : '#16a34a';
+          L.circleMarker(ll, { radius: 9, color, fillColor: color, fillOpacity: 0.85 })
+            .bindPopup(`<b>${p.nombre}</b><br/>Altura: ${p.actual.toFixed(2)} m<br/>Alerta: ${p.alerta.toFixed(2)} m · Evac.: ${p.evacuacion.toFixed(2)} m`)
+            .addTo(map);
+          const card = cont.querySelector(`[data-idx="${idx}"]`);
+          if (card) card.addEventListener('click', () => map.setView(ll, 12));
+        });
+
+        const textoWa = data.puertos
+          .map(p => `${p.nombre}: ${p.actual.toFixed(2)} m (evac. ${p.evacuacion.toFixed(2)} m)`)
+          .join(' | ');
+        document.getElementById('btn-wa').href =
+          'https://wa.me/?text=' + encodeURIComponent(`Estado del río (${data.fechaHora}): ${textoWa} — ${location.href}`);
+      } catch (err) {
+        document.getElementById('actualizado').textContent = 'No se pudo leer rio-formosa.json (' + err.message + ')';
+      }
+
+      try {
+        const geo = await fetch('./zonas-cota.geojson?t=' + Date.now()).then(r => r.json());
+        L.geoJSON(geo, {
+          style: f => estilosZona[f.properties.banda] || estilosZona.media,
+          onEachFeature: (f, layer) => layer.bindPopup(f.properties.nombre || 'Zona de relieve')
+        }).addTo(capaZonas);
+      } catch (_) {}
+    }
+
+    iniciar();
+  </script>
+</body>
+</html>
