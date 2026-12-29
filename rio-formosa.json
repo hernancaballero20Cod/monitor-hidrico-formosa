@@ -12,10 +12,10 @@
     {
       "nombre": "Puerto Pilcomayo",
       "actual": 9.66,
-      "anterior": 0.01,
+      "anterior": 0,
       "alerta": 5.35,
       "evacuacion": 6,
-      "fecha": "29/DEC/26 - 1200"
+      "fecha": "29/DEC/26 - 1500"
     }
   ]
 }
