@@ -1,21 +1,21 @@
 {
-  "fechaHora": "29/DEC/26 - 1500",
+  "fechaHora": "29/DEC/26 - 2100",
   "puertos": [
     {
       "nombre": "Puerto Formosa",
-      "actual": 10.52,
-      "anterior": 0.01,
+      "actual": 10.55,
+      "anterior": 0.03,
       "alerta": 7.8,
       "evacuacion": 8.3,
-      "fecha": "29/DEC/26 - 1500"
+      "fecha": "29/DEC/26 - 2100"
     },
     {
       "nombre": "Puerto Pilcomayo",
-      "actual": 9.66,
-      "anterior": 0,
+      "actual": 9.67,
+      "anterior": 0.01,
       "alerta": 5.35,
       "evacuacion": 6,
-      "fecha": "29/DEC/26 - 2100"
+      "fecha": "30/DEC/26 - 0000"
     }
   ]
 }
