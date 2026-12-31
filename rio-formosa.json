@@ -3,8 +3,8 @@
   "puertos": [
     {
       "nombre": "Puerto Formosa",
-      "actual": 10.9,
-      "anterior": 0.19,
+      "actual": 10.79,
+      "anterior": 0.08,
       "alerta": 7.8,
       "evacuacion": 8.3,
       "fecha": "30/DEC/26 - 2100"
